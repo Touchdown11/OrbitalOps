@@ -1,0 +1,21 @@
+# Local Python environment
+.venv/
+
+# Generated Python files
+__pycache__/
+*.py[cod]
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
+.vscode/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,82 @@
+# OrbitalOps
+
+An educational, software-only satellite mission simulator.
+
+## Current capabilities
+
+- Simulates battery discharge and temperature changes.
+- Selects NORMAL or LOW_POWER mode from battery level.
+- Reduces battery drain in LOW_POWER mode.
+- Records mode transitions in terminal output.
+- Uses immutable spacecraft state snapshots.
+- Rejects invalid state inputs.
+- Includes automated tests for rules, boundaries, and scenarios.
+
+## Simulation rules
+
+Each update advances exactly one simulated second.
+
+| Rule | Value |
+|---|---|
+| Initial battery | 100% |
+| Initial temperature | 20°C |
+| LOW_POWER threshold | Battery at or below 95% |
+| NORMAL battery drain | 0.5 percentage points/second |
+| LOW_POWER battery drain | 0.1 percentage points/second |
+| Temperature rise | 0.2°C/second |
+| Default run length | 20 simulated seconds |
+
+The current mode determines consumption during an interval.
+The updated battery determines the mode for the next interval.
+
+## Project structure
+
+- `spacecraft.py`: state representation, validation, and simulation rules.
+- `main.py`: terminal display and interactive execution.
+- `test_main.py`: automated tests.
+- `requirements-dev.txt`: development dependencies.
+
+## Setup on Windows PowerShell
+
+Install Python 3, then open a terminal in this folder.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+## Run
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+The display pauses approximately one real second between updates.
+Simulation logic does not depend on this delay.
+
+## Test
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+At this milestone, the suite contains 47 passing test cases
+in the author's local environment.
+
+Tests cover mode selection, drain rates, state updates, the
+20-second scenario, unchanged input snapshots, and input validation.
+
+## Known limitations
+
+- Fictional rates and thresholds; not a physical spacecraft model.
+- No charging, orbital dynamics, or thermal balance.
+- Empty battery does not yet cause a simulated shutdown.
+- Mode is determined only by battery level.
+- No communications, dashboard, or command authentication yet.
+- Type hints do not provide runtime validation by themselves.
+- Passing tests do not establish flight readiness or certification.
+
+## Intended use
+
+Portfolio development and learning only.
+Not for operating real aircraft or spacecraft.
