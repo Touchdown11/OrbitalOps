@@ -121,3 +121,22 @@ Display available options:
 - `--delay`: finite, non-negative real-time delay between updates.
 - The initial state is always recorded, including when steps is zero.
 - Display delay does not change the simulation time step.
+
+## Ground-service API
+
+Start the local development server:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn ground_service:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open the interactive documentation:
+
+http://127.0.0.1:8000/docs
+
+Current endpoints:
+
+- `GET /health`: confirms that the web service responds.
+- `GET /spacecraft/initial-state`: returns a static initial state.
+
+The API does not yet receive live telemetry or control the simulator.
