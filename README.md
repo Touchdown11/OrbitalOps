@@ -170,3 +170,16 @@ current setup entry point.
 - CSV recording is not crash-proof logging.
 - Dependency versions are not yet locked for reproducible resolution.
 - Passing tests do not establish flight readiness or certification.
+
+## Recorded telemetry API
+
+`GET /recordings/latest` reads `runs/telemetry.csv` relative to
+the server's working directory.
+
+The response identifies the data as recorded, not live, and includes
+the record count and validated spacecraft states.
+
+Responses:
+- 200: valid recording.
+- 404: recording is missing.
+- 500: recording is invalid or cannot be read.
