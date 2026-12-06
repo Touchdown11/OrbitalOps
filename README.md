@@ -170,3 +170,81 @@ current setup entry point.
 - CSV recording is not crash-proof logging.
 - Dependency versions are not yet locked for reproducible resolution.
 - Passing tests do not establish flight readiness or certification.
+
+## Recorded telemetry API
+
+`GET /recordings/latest` reads `runs/telemetry.csv` relative to
+the server's working directory.
+
+The response identifies the data as recorded, not live, and includes
+the record count and validated spacecraft states.
+
+Responses:
+- 200: valid recording.
+- 404: recording is missing.
+- 500: recording is invalid or cannot be read.
+
+## Recording publication
+
+The simulator writes each run to a temporary file before replacing
+the previous recording.
+
+The previous completed recording remains available while a new run
+is being written. If writing fails, the previous recording is preserved.
+
+This does not guarantee durability after power loss.
+Concurrent simulator runs are not yet coordinated.
+
+## Frontend dashboard
+
+The frontend uses React, TypeScript, and Vite.
+
+From the frontend directory:
+
+```powershell
+npm ci --include=optional
+npm run dev
+```
+
+Start the Python API separately from the project root.
+
+Open:
+
+http://127.0.0.1:5173
+
+The dashboard displays recorded telemetry, not live spacecraft status.
+Its development server proxies `/api` requests to FastAPI.
+
+Build the frontend:
+
+```powershell
+npm run build
+```
+
+A matching Windows x64 TypeScript compiler package is currently
+declared explicitly as an optional dependency to address an
+installation issue on the development machine.
+
+## Frontend tests
+
+From the frontend directory:
+
+```powershell
+npm test
+```
+
+Watch mode:
+
+```powershell
+npm run test:watch
+```
+
+The frontend currently has five component tests covering:
+- Loading feedback.
+- Display of recorded telemetry.
+- Missing recordings.
+- Unexpected response formats.
+- Recovery after a failed request.
+
+Tests use jsdom and mock network requests. They do not verify the
+real FastAPI connection, Vite proxy, or rendering in an actual browser.

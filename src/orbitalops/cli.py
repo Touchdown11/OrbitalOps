@@ -2,6 +2,7 @@ import argparse
 import math
 import time
 from pathlib import Path
+from orbitalops.telemetry.recording import completed_recording
 
 from orbitalops.simulation.spacecraft import (
     SpacecraftState,
@@ -102,14 +103,10 @@ def main():
     print(f"Spacecraft: {spacecraft_name}")
     print("Demo only — not connected to real spacecraft")
     print(f"Telemetry file: {output_path}")
-    print("Note: each run replaces this telemetry file.")
+    print("The completed run will replace the previous recording.")
     print("-" * 70)
 
-    with output_path.open(
-        mode="w",
-        newline="",
-        encoding="utf-8",
-    ) as telemetry_file:
+    with completed_recording(output_path) as telemetry_file:
         write_telemetry_header(telemetry_file)
 
         display_telemetry(state)

@@ -1,0 +1,225 @@
+import { useEffect, useState } from "react";
+import "./App.css";
+
+type SpacecraftState = {
+  elapsed_seconds: number;
+  battery_percent: number;
+  temperature_c: number;
+  mode: "NORMAL" | "LOW_POWER";
+};
+
+type Recording = {
+  source: "recorded_csv";
+  is_live: false;
+  record_count: number;
+  states: SpacecraftState[];
+};
+
+function isSpacecraftState(value: unknown): value is SpacecraftState {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const state = value as Record<string, unknown>;
+
+  return (
+    typeof state.elapsed_seconds === "number" &&
+    Number.isInteger(state.elapsed_seconds) &&
+    state.elapsed_seconds >= 0 &&
+    typeof state.battery_percent === "number" &&
+    Number.isFinite(state.battery_percent) &&
+    state.battery_percent >= 0 &&
+    state.battery_percent <= 100 &&
+    typeof state.temperature_c === "number" &&
+    Number.isFinite(state.temperature_c) &&
+    state.temperature_c >= -273.15 &&
+    (state.mode === "NORMAL" || state.mode === "LOW_POWER")
+  );
+}
+
+function isRecording(value: unknown): value is Recording {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const recording = value as Record<string, unknown>;
+  const states = recording.states;
+
+  return (
+    recording.source === "recorded_csv" &&
+    recording.is_live === false &&
+    typeof recording.record_count === "number" &&
+    Array.isArray(states) &&
+    states.length > 0 &&
+    recording.record_count === states.length &&
+    states.every(isSpacecraftState)
+  );
+}
+
+function App() {
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [requestNumber, setRequestNumber] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadRecording() {
+      setLoading(true);
+      setError(null);
+
+      // Do not leave old values visible as if refresh had succeeded.
+      setRecording(null);
+
+      try {
+        const response = await fetch("/api/recordings/latest", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          if (response.status === 404) {
+            throw new Error(
+              "No recording is available. Run the simulator first.",
+            );
+          }
+
+          throw new Error(
+            `The recording could not be loaded (HTTP ${response.status}).`,
+          );
+        }
+
+        const data: unknown = await response.json();
+
+        if (!isRecording(data)) {
+          throw new Error("The API returned an unexpected recording format.");
+        }
+
+        if (!controller.signal.aborted) {
+          setRecording(data);
+        }
+      } catch (caught) {
+        if (!controller.signal.aborted) {
+          setError(
+            caught instanceof Error
+              ? caught.message
+              : "An unexpected error occurred.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadRecording();
+
+    return () => controller.abort();
+  }, [requestNumber]);
+
+  const finalState = recording
+    ? recording.states[recording.states.length - 1]
+    : undefined;
+
+  return (
+    <main className="dashboard">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">ORBITALOPS / GROUND SYSTEMS</p>
+          <h1>Mission overview</h1>
+          <p className="subtitle">
+            ORBITAL-01 · Educational spacecraft simulator
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => setRequestNumber((value) => value + 1)}
+        >
+          {loading ? "Loading…" : "Refresh recording"}
+        </button>
+      </header>
+
+      <section className="notice" aria-label="Data source">
+        <strong>RECORDED DATA — NOT LIVE</strong>
+        <p>
+          Showing a completed CSV recording. This page does not indicate
+          current spacecraft connectivity or telemetry freshness.
+        </p>
+      </section>
+
+      {loading && (
+        <p className="status-message" role="status">
+          Loading recorded telemetry…
+        </p>
+      )}
+
+      {error && (
+        <section className="error-message" role="alert">
+          <h2>Recording unavailable</h2>
+          <p>{error}</p>
+          <p>Check that the Python API is running, then try refreshing.</p>
+        </section>
+      )}
+
+      {recording && finalState && (
+        <>
+          <section className="summary" aria-label="Recording summary">
+            <span>
+              Records <strong>{recording.record_count}</strong>
+            </span>
+            <span>
+              Final simulated time{" "}
+              <strong>T+{finalState.elapsed_seconds}s</strong>
+            </span>
+            <span>
+              Source <strong>CSV recording</strong>
+            </span>
+          </section>
+
+          <section className="metrics" aria-label="Final recorded state">
+            <article className="metric-card">
+              <h2>Battery</h2>
+              <p className="metric-value">
+                {finalState.battery_percent.toFixed(1)}
+                <span>%</span>
+              </p>
+              <progress
+                max={100}
+                value={finalState.battery_percent}
+                aria-label="Final recorded battery percentage"
+              />
+              <p className="metric-note">Final recorded charge</p>
+            </article>
+
+            <article className="metric-card">
+              <h2>Temperature</h2>
+              <p className="metric-value">
+                {finalState.temperature_c.toFixed(1)}
+                <span>°C</span>
+              </p>
+              <p className="metric-note">
+                Simulated reading—not a safety assessment
+              </p>
+            </article>
+
+            <article className="metric-card">
+              <h2>Operating mode</h2>
+              <p className="mode-value">{finalState.mode}</p>
+              <p className="metric-note">Final recorded operating mode</p>
+            </article>
+          </section>
+        </>
+      )}
+
+      <footer>
+        Software-only portfolio prototype · Not for real flight operations
+      </footer>
+    </main>
+  );
+}
+
+export default App;
