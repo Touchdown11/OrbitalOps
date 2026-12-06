@@ -80,3 +80,44 @@ Tests cover mode selection, drain rates, state updates, the
 
 Portfolio development and learning only.
 Not for operating real aircraft or spacecraft.
+
+## Telemetry recording
+
+Each run writes telemetry to `runs/telemetry.csv`.
+
+The file contains:
+- elapsed_seconds
+- battery_percent
+- temperature_c
+- mode
+
+A default run records the initial state and 20 updates:
+21 data records plus one header row.
+
+Each run replaces the previous recording.
+Generated recordings are excluded from Git.
+
+## Command-line options
+
+Run with the default settings:
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+Run 60 simulated seconds without a display delay:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --steps 60 --delay 0
+```
+
+Display available options:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --help
+```
+
+- `--steps`: non-negative number of one-second simulation updates.
+- `--delay`: finite, non-negative real-time delay between updates.
+- The initial state is always recorded, including when steps is zero.
+- Display delay does not change the simulation time step.

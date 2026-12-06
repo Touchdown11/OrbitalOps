@@ -1,10 +1,73 @@
+import argparse
+import math
 import time
+from pathlib import Path
 
 from spacecraft import (
     SpacecraftState,
     advance_simulation,
     select_mode,
 )
+from telemetry import (
+    write_telemetry_header,
+    write_telemetry_row,
+)
+
+
+def non_negative_integer(text):
+    """Parse a whole number that is zero or greater."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be a whole number"
+        ) from None
+
+    if value < 0:
+        raise argparse.ArgumentTypeError(
+            "must be zero or greater"
+        )
+
+    return value
+
+
+def non_negative_delay(text):
+    """Parse a finite delay that is zero or greater."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be a number"
+        ) from None
+
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError(
+            "must be finite and zero or greater"
+        )
+
+    return value
+
+
+def parse_arguments(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Run the OrbitalOps satellite simulator."
+    )
+
+    parser.add_argument(
+        "--steps",
+        type=non_negative_integer,
+        default=20,
+        help="number of one-second simulation updates (default: 20)",
+    )
+
+    parser.add_argument(
+        "--delay",
+        type=non_negative_delay,
+        default=1.0,
+        help="real seconds to wait between updates (default: 1)",
+    )
+
+    return parser.parse_args(argv)
 
 
 def display_telemetry(state):
@@ -17,8 +80,9 @@ def display_telemetry(state):
 
 
 def main():
-    spacecraft_name = "ORBITAL-01"
+    args = parse_arguments()
 
+    spacecraft_name = "ORBITAL-01"
     initial_battery_percent = 100.0
 
     state = SpacecraftState(
@@ -28,31 +92,47 @@ def main():
         mode=select_mode(initial_battery_percent),
     )
 
-    number_of_steps = 20
+    # Store generated files beside this script, in a runs folder.
+    output_directory = Path(__file__).resolve().parent / "runs"
+    output_directory.mkdir(parents=True, exist_ok=True)
+
+    output_path = output_directory / "telemetry.csv"
 
     print("OrbitalOps — Satellite Mission Simulator")
     print(f"Spacecraft: {spacecraft_name}")
     print("Demo only — not connected to real spacecraft")
+    print(f"Telemetry file: {output_path}")
+    print("Note: each run replaces this telemetry file.")
     print("-" * 70)
 
-    display_telemetry(state)
-
-    for _ in range(number_of_steps):
-        time.sleep(1)
-
-        previous_state = state
-        state = advance_simulation(state)
-
-        if state.mode != previous_state.mode:
-            print(
-                f"EVENT at T+{state.elapsed_seconds:03d}s: "
-                f"{previous_state.mode} -> {state.mode}"
-            )
+    with output_path.open(
+        mode="w",
+        newline="",
+        encoding="utf-8",
+    ) as telemetry_file:
+        write_telemetry_header(telemetry_file)
 
         display_telemetry(state)
+        write_telemetry_row(telemetry_file, state)
+
+        for _ in range(args.steps):
+            time.sleep(args.delay)
+
+            previous_state = state
+            state = advance_simulation(state)
+
+            if state.mode != previous_state.mode:
+                print(
+                    f"EVENT at T+{state.elapsed_seconds:03d}s: "
+                    f"{previous_state.mode} -> {state.mode}"
+                )
+
+            display_telemetry(state)
+            write_telemetry_row(telemetry_file, state)
 
     print("-" * 70)
     print("Simulation complete.")
+    print(f"Telemetry saved to: {output_path}")
 
 
 if __name__ == "__main__":
