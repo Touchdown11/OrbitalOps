@@ -1,6 +1,6 @@
 import pytest
 
-from spacecraft import (
+from src.orbitalops.simulation.spacecraft import (
     SpacecraftState,
     advance_simulation,
     get_battery_drain_rate,

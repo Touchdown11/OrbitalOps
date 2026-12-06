@@ -2,8 +2,10 @@ from dataclasses import asdict
 
 from fastapi import FastAPI
 
-from spacecraft import SpacecraftState, select_mode
-
+from orbitalops.simulation.spacecraft import (
+    SpacecraftState,
+    select_mode,
+)
 
 app = FastAPI(
     title="OrbitalOps Ground Service",

@@ -22,3 +22,8 @@ Thumbs.db
 
 # Generated simulation recordings
 runs/
+
+# Packaging output
+*.egg-info/
+build/
+dist/

@@ -1,6 +1,6 @@
 import pytest
 
-from main import parse_arguments
+from src.orbitalops.cli import parse_arguments
 
 
 def test_default_arguments():

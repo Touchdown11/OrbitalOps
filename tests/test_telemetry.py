@@ -3,12 +3,12 @@ from io import StringIO
 
 import pytest
 
-from spacecraft import (
+from src.orbitalops.simulation.spacecraft import (
     SpacecraftState,
     advance_simulation,
     select_mode,
 )
-from telemetry import (
+from src.orbitalops.telemetry.csv_writer import (
     write_telemetry_header,
     write_telemetry_row,
 )

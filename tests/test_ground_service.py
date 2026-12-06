@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from ground_service import app
+from src.orbitalops.ground.api import app
 
 
 client = TestClient(app)

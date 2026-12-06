@@ -1,142 +1,172 @@
 # OrbitalOps
 
-An educational, software-only satellite mission simulator.
+An educational, software-only satellite mission simulator
+and ground-service API.
+
+Not intended for operating real aircraft or spacecraft.
 
 ## Current capabilities
 
-- Simulates battery discharge and temperature changes.
-- Selects NORMAL or LOW_POWER mode from battery level.
-- Reduces battery drain in LOW_POWER mode.
-- Records mode transitions in terminal output.
-- Uses immutable spacecraft state snapshots.
-- Rejects invalid state inputs.
-- Includes automated tests for rules, boundaries, and scenarios.
+- Deterministic, one-second simulation updates.
+- Battery discharge and simplified temperature changes.
+- NORMAL and LOW_POWER operating modes.
+- Immutable spacecraft state snapshots.
+- Input validation.
+- Terminal telemetry and mode-transition messages.
+- CSV recording.
+- Configurable simulation length and display delay.
+- Ground-service health and initial-state endpoints.
 
-## Simulation rules
+The API does not yet receive live telemetry or control the simulator.
 
-Each update advances exactly one simulated second.
+## Requirements
 
-| Rule | Value |
-|---|---|
-| Initial battery | 100% |
-| Initial temperature | 20°C |
-| LOW_POWER threshold | Battery at or below 95% |
-| NORMAL battery drain | 0.5 percentage points/second |
-| LOW_POWER battery drain | 0.1 percentage points/second |
-| Temperature rise | 0.2°C/second |
-| Default run length | 20 simulated seconds |
+- Python 3.11 or newer.
+- Instructions below use Windows PowerShell.
 
-The current mode determines consumption during an interval.
-The updated battery determines the mode for the next interval.
+The declared Python minimum is not a guarantee that every supported
+Python version has been tested.
 
-## Project structure
+## Setup
 
-- `spacecraft.py`: state representation, validation, and simulation rules.
-- `main.py`: terminal display and interactive execution.
-- `test_main.py`: automated tests.
-- `requirements-dev.txt`: development dependencies.
+Open a terminal in the project root.
 
-## Setup on Windows PowerShell
-
-Install Python 3, then open a terminal in this folder.
+Create a virtual environment:
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-## Run
+Install the project and development dependencies:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-The display pauses approximately one real second between updates.
-Simulation logic does not depend on this delay.
+Editable installation means changes to source files take effect
+without reinstalling the project.
 
-## Test
+## Run the simulator
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -v
-```
-
-At this milestone, the suite contains 47 passing test cases
-in the author's local environment.
-
-Tests cover mode selection, drain rates, state updates, the
-20-second scenario, unchanged input snapshots, and input validation.
-
-## Known limitations
-
-- Fictional rates and thresholds; not a physical spacecraft model.
-- No charging, orbital dynamics, or thermal balance.
-- Empty battery does not yet cause a simulated shutdown.
-- Mode is determined only by battery level.
-- No communications, dashboard, or command authentication yet.
-- Type hints do not provide runtime validation by themselves.
-- Passing tests do not establish flight readiness or certification.
-
-## Intended use
-
-Portfolio development and learning only.
-Not for operating real aircraft or spacecraft.
-
-## Telemetry recording
-
-Each run writes telemetry to `runs/telemetry.csv`.
-
-The file contains:
-- elapsed_seconds
-- battery_percent
-- temperature_c
-- mode
-
-A default run records the initial state and 20 updates:
-21 data records plus one header row.
-
-Each run replaces the previous recording.
-Generated recordings are excluded from Git.
-
-## Command-line options
-
-Run with the default settings:
+Default run: 20 updates with approximately one real second
+between updates.
 
 ```powershell
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m orbitalops.cli
 ```
 
 Run 60 simulated seconds without a display delay:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py --steps 60 --delay 0
+.\.venv\Scripts\python.exe -m orbitalops.cli --steps 60 --delay 0
 ```
 
-Display available options:
+Show command-line help:
 
 ```powershell
-.\.venv\Scripts\python.exe main.py --help
+.\.venv\Scripts\python.exe -m orbitalops.cli --help
 ```
 
-- `--steps`: non-negative number of one-second simulation updates.
+Options:
+
+- `--steps`: non-negative number of one-second updates.
 - `--delay`: finite, non-negative real-time delay between updates.
-- The initial state is always recorded, including when steps is zero.
-- Display delay does not change the simulation time step.
 
-## Ground-service API
+The delay changes display pacing, not simulated time.
 
-Start the local development server:
+## CSV recording
+
+Run the CLI from the project root to save telemetry to:
+
+`runs/telemetry.csv`
+
+The output path is relative to the working directory.
+
+Columns:
+
+- elapsed_seconds
+- battery_percent
+- temperature_c
+- mode
+
+The initial state is always recorded. A run with 20 updates produces
+21 data records plus one header row.
+
+Each run replaces the previous recording.
+Generated recordings are excluded from Git.
+
+## Run the ground-service API
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn ground_service:app --reload --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn orbitalops.ground.api:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Open the interactive documentation:
+Interactive documentation:
 
 http://127.0.0.1:8000/docs
 
-Current endpoints:
+Endpoints:
 
 - `GET /health`: confirms that the web service responds.
 - `GET /spacecraft/initial-state`: returns a static initial state.
 
-The API does not yet receive live telemetry or control the simulator.
+A successful health response does not establish simulator connectivity
+or telemetry freshness.
+
+The server command is for local development, not production deployment.
+
+## Test
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+At this milestone, 63 test cases pass in the author's local environment.
+
+Coverage includes simulation rules, state validation, CSV content,
+command-line parsing, and basic API responses. This does not mean
+100% code coverage.
+
+A TestClient dependency deprecation warning is currently under review.
+
+## Simulation rules
+
+| Setting | Value |
+|---|---|
+| Initial battery | 100% |
+| Initial temperature | 20°C |
+| LOW_POWER threshold | Battery at or below 95% |
+| NORMAL drain | 0.5 percentage points/second |
+| LOW_POWER drain | 0.1 percentage points/second |
+| Temperature rise | 0.2°C/second |
+
+The current mode controls consumption during an interval.
+The updated battery determines the mode for the next interval.
+
+## Project structure
+
+- `src/orbitalops/simulation/`: spacecraft state and simulation rules.
+- `src/orbitalops/telemetry/`: CSV writing.
+- `src/orbitalops/ground/`: ground-service API.
+- `src/orbitalops/cli.py`: command-line execution.
+- `tests/`: automated tests.
+- `pyproject.toml`: package metadata, dependencies, and tool configuration.
+
+## Dependencies
+
+`pyproject.toml` is the maintained declaration of direct dependencies.
+
+`requirements-dev.txt` is a historical environment snapshot from before
+the package restructure. It is not a portable lockfile and is not the
+current setup entry point.
+
+## Known limitations
+
+- Fictional rates and thresholds; not a physical spacecraft model.
+- No charging, orbital dynamics, or thermal balance.
+- Empty battery does not cause a simulated shutdown.
+- Mode depends only on battery level.
+- No live telemetry ingestion, dashboard, or command authentication.
+- CSV recording is not crash-proof logging.
+- Dependency versions are not yet locked for reproducible resolution.
+- Passing tests do not establish flight readiness or certification.
