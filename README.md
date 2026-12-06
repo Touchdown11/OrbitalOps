@@ -224,3 +224,27 @@ npm run build
 A matching Windows x64 TypeScript compiler package is currently
 declared explicitly as an optional dependency to address an
 installation issue on the development machine.
+
+## Frontend tests
+
+From the frontend directory:
+
+```powershell
+npm test
+```
+
+Watch mode:
+
+```powershell
+npm run test:watch
+```
+
+The frontend currently has five component tests covering:
+- Loading feedback.
+- Display of recorded telemetry.
+- Missing recordings.
+- Unexpected response formats.
+- Recovery after a failed request.
+
+Tests use jsdom and mock network requests. They do not verify the
+real FastAPI connection, Vite proxy, or rendering in an actual browser.
