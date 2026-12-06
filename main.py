@@ -1,3 +1,5 @@
+import argparse
+import math
 import time
 from pathlib import Path
 
@@ -12,6 +14,62 @@ from telemetry import (
 )
 
 
+def non_negative_integer(text):
+    """Parse a whole number that is zero or greater."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be a whole number"
+        ) from None
+
+    if value < 0:
+        raise argparse.ArgumentTypeError(
+            "must be zero or greater"
+        )
+
+    return value
+
+
+def non_negative_delay(text):
+    """Parse a finite delay that is zero or greater."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "must be a number"
+        ) from None
+
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError(
+            "must be finite and zero or greater"
+        )
+
+    return value
+
+
+def parse_arguments(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Run the OrbitalOps satellite simulator."
+    )
+
+    parser.add_argument(
+        "--steps",
+        type=non_negative_integer,
+        default=20,
+        help="number of one-second simulation updates (default: 20)",
+    )
+
+    parser.add_argument(
+        "--delay",
+        type=non_negative_delay,
+        default=1.0,
+        help="real seconds to wait between updates (default: 1)",
+    )
+
+    return parser.parse_args(argv)
+
+
 def display_telemetry(state):
     print(
         f"T+{state.elapsed_seconds:03d}s | "
@@ -22,6 +80,8 @@ def display_telemetry(state):
 
 
 def main():
+    args = parse_arguments()
+
     spacecraft_name = "ORBITAL-01"
     initial_battery_percent = 100.0
 
@@ -31,8 +91,6 @@ def main():
         temperature_c=20.0,
         mode=select_mode(initial_battery_percent),
     )
-
-    number_of_steps = 20
 
     # Store generated files beside this script, in a runs folder.
     output_directory = Path(__file__).resolve().parent / "runs"
@@ -57,8 +115,8 @@ def main():
         display_telemetry(state)
         write_telemetry_row(telemetry_file, state)
 
-        for _ in range(number_of_steps):
-            time.sleep(1)
+        for _ in range(args.steps):
+            time.sleep(args.delay)
 
             previous_state = state
             state = advance_simulation(state)
