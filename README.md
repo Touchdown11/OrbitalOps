@@ -194,3 +194,33 @@ is being written. If writing fails, the previous recording is preserved.
 
 This does not guarantee durability after power loss.
 Concurrent simulator runs are not yet coordinated.
+
+## Frontend dashboard
+
+The frontend uses React, TypeScript, and Vite.
+
+From the frontend directory:
+
+```powershell
+npm ci --include=optional
+npm run dev
+```
+
+Start the Python API separately from the project root.
+
+Open:
+
+http://127.0.0.1:5173
+
+The dashboard displays recorded telemetry, not live spacecraft status.
+Its development server proxies `/api` requests to FastAPI.
+
+Build the frontend:
+
+```powershell
+npm run build
+```
+
+A matching Windows x64 TypeScript compiler package is currently
+declared explicitly as an optional dependency to address an
+installation issue on the development machine.
