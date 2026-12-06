@@ -183,3 +183,14 @@ Responses:
 - 200: valid recording.
 - 404: recording is missing.
 - 500: recording is invalid or cannot be read.
+
+## Recording publication
+
+The simulator writes each run to a temporary file before replacing
+the previous recording.
+
+The previous completed recording remains available while a new run
+is being written. If writing fails, the previous recording is preserved.
+
+This does not guarantee durability after power loss.
+Concurrent simulator runs are not yet coordinated.
