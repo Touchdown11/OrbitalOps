@@ -3,12 +3,12 @@ import math
 import time
 from pathlib import Path
 
-from spacecraft import (
+from orbitalops.simulation.spacecraft import (
     SpacecraftState,
     advance_simulation,
     select_mode,
 )
-from telemetry import (
+from orbitalops.telemetry.csv_writer import (
     write_telemetry_header,
     write_telemetry_row,
 )
@@ -93,7 +93,7 @@ def main():
     )
 
     # Store generated files beside this script, in a runs folder.
-    output_directory = Path(__file__).resolve().parent / "runs"
+    output_directory = Path.cwd() / "runs"
     output_directory.mkdir(parents=True, exist_ok=True)
 
     output_path = output_directory / "telemetry.csv"
