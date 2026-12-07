@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import TelemetryChart from "./components/TelemetryChart";
 
 type SpacecraftState = {
   elapsed_seconds: number;
@@ -211,6 +212,26 @@ function App() {
               <p className="mode-value">{finalState.mode}</p>
               <p className="metric-note">Final recorded operating mode</p>
             </article>
+          </section>
+          
+          <section className="chart-layout" aria-label="Recorded telemetry history">
+            <TelemetryChart
+              title="Battery history"
+              unit="%"
+              samples={recording.states.map((state) => ({
+                time: state.elapsed_seconds,
+                value: state.battery_percent,
+              }))}
+            />
+
+            <TelemetryChart
+              title="Temperature history"
+              unit="°C"
+              samples={recording.states.map((state) => ({
+                time: state.elapsed_seconds,
+                value: state.temperature_c,
+              }))}
+            />
           </section>
         </>
       )}

@@ -248,3 +248,18 @@ The frontend currently has five component tests covering:
 
 Tests use jsdom and mock network requests. They do not verify the
 real FastAPI connection, Vite proxy, or rendering in an actual browser.
+
+## Recorded telemetry charts
+
+The dashboard displays battery and temperature history against
+simulated time.
+
+Charts:
+- Use SVG without an additional charting library.
+- Support single-state recordings.
+- Include accessible descriptions.
+- Automatically scale their vertical axes.
+- Do not indicate safe operating ranges.
+
+The frontend currently has eight component tests.
+These tests do not replace real-browser or end-to-end testing.

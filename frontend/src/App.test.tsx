@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import App from "./App";
@@ -51,9 +51,13 @@ describe("recorded telemetry dashboard", () => {
 
     render(<App />);
 
-    expect(await screen.findByText("NORMAL")).toBeInTheDocument();
-    expect(screen.getByText("100.0")).toBeInTheDocument();
-    expect(screen.getByText("20.0")).toBeInTheDocument();
+    const metrics = await screen.findByRole("region", {
+      name: "Final recorded state",
+    });
+
+    expect(within(metrics).getByText("NORMAL")).toBeInTheDocument();
+    expect(within(metrics).getByText("100.0")).toBeInTheDocument();
+    expect(within(metrics).getByText("20.0")).toBeInTheDocument();
 
     expect(
       screen.getByText("RECORDED DATA — NOT LIVE"),
