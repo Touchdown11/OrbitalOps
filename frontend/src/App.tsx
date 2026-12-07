@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import TelemetryChart from "./components/TelemetryChart";
+import { findModeTransitions } from "./recordingEvents";
 
 type SpacecraftState = {
   elapsed_seconds: number;
@@ -124,6 +125,10 @@ function App() {
     ? recording.states[recording.states.length - 1]
     : undefined;
 
+  const transitions = recording
+  ? findModeTransitions(recording.states)
+  : [];
+
   return (
     <main className="dashboard">
       <header className="page-header">
@@ -232,6 +237,32 @@ function App() {
                 value: state.temperature_c,
               }))}
             />
+          </section>
+
+          <section className="event-panel" aria-label="Recorded mode transitions">
+            <h2>Mode transitions</h2>
+
+            <p className="metric-note">
+              Reconstructed from changes between recorded states—not a separate
+              flight-computer event log.
+            </p>
+
+            {transitions.length === 0 ? (
+              <p>No mode transitions in this recording.</p>
+            ) : (
+              <ol className="event-list">
+                {transitions.map((transition, index) => (
+                  <li key={`${transition.elapsedSeconds}-${index}`}>
+                    <span className="event-time">
+                      T+{transition.elapsedSeconds}s
+                    </span>
+                    <span>
+                      {transition.previousMode} → {transition.nextMode}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         </>
       )}

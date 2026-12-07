@@ -263,3 +263,15 @@ Charts:
 
 The frontend currently has eight component tests.
 These tests do not replace real-browser or end-to-end testing.
+
+## Mode-transition timeline
+
+The dashboard reconstructs mode transitions by comparing adjacent
+recorded states.
+
+Each transition is labelled with the timestamp of the new state.
+The initial mode is not treated as a transition.
+
+This is not an independently recorded flight-computer event log.
+
+The frontend currently has 12 tests.
