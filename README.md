@@ -290,3 +290,17 @@ response validation.
 Current test counts:
 - Python: 79
 - Frontend: 12
+
+## Local verification
+
+After installing Python and frontend dependencies, run from the
+project root:
+
+```powershell
+.\scripts\verify.ps1
+```
+
+The script checks Python dependency consistency, runs both test
+suites, and builds the frontend. It stops if a check fails.
+
+It does not replace real-browser or end-to-end testing.
