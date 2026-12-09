@@ -248,3 +248,59 @@ The frontend currently has five component tests covering:
 
 Tests use jsdom and mock network requests. They do not verify the
 real FastAPI connection, Vite proxy, or rendering in an actual browser.
+
+## Recorded telemetry charts
+
+The dashboard displays battery and temperature history against
+simulated time.
+
+Charts:
+- Use SVG without an additional charting library.
+- Support single-state recordings.
+- Include accessible descriptions.
+- Automatically scale their vertical axes.
+- Do not indicate safe operating ranges.
+
+The frontend currently has eight component tests.
+These tests do not replace real-browser or end-to-end testing.
+
+## Mode-transition timeline
+
+The dashboard reconstructs mode transitions by comparing adjacent
+recorded states.
+
+Each transition is labelled with the timestamp of the new state.
+The initial mode is not treated as a transition.
+
+This is not an independently recorded flight-computer event log.
+
+The frontend currently has 12 tests.
+
+## API response contracts
+
+Successful API responses use explicit Pydantic models.
+
+The models define field types, numeric bounds, recognised modes,
+and the recorded-data label. Recording responses also require the
+record count to match the number of states.
+
+Simulation-state and CSV validation remain separate from API
+response validation.
+
+Current test counts:
+- Python: 79
+- Frontend: 12
+
+## Local verification
+
+After installing Python and frontend dependencies, run from the
+project root:
+
+```powershell
+.\scripts\verify.ps1
+```
+
+The script checks Python dependency consistency, runs both test
+suites, and builds the frontend. It stops if a check fails.
+
+It does not replace real-browser or end-to-end testing.
