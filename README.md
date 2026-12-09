@@ -275,3 +275,18 @@ The initial mode is not treated as a transition.
 This is not an independently recorded flight-computer event log.
 
 The frontend currently has 12 tests.
+
+## API response contracts
+
+Successful API responses use explicit Pydantic models.
+
+The models define field types, numeric bounds, recognised modes,
+and the recorded-data label. Recording responses also require the
+record count to match the number of states.
+
+Simulation-state and CSV validation remain separate from API
+response validation.
+
+Current test counts:
+- Python: 79
+- Frontend: 12
