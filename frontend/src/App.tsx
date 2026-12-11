@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import TelemetryChart from "./components/TelemetryChart";
 import { findModeTransitions } from "./recordingEvents";
+import { dataSourceMode, recordingUrl } from "./dataSource";
 
 type SpacecraftState = {
   elapsed_seconds: number;
@@ -75,7 +76,7 @@ function App() {
       setRecording(null);
 
       try {
-        const response = await fetch("/api/recordings/latest", {
+        const response = await fetch(recordingUrl,  {
           signal: controller.signal,
           cache: "no-store",
         });
@@ -83,7 +84,9 @@ function App() {
         if (!response.ok) {
           if (response.status === 404) {
             throw new Error(
-              "No recording is available. Run the simulator first.",
+              dataSourceMode === "demo"
+                ? "The bundled demo recording is missing."
+                : "No recording is available. Run the simulator first.",
             );
           }
 
@@ -150,10 +153,18 @@ function App() {
       </header>
 
       <section className="notice" aria-label="Data source">
-        <strong>RECORDED DATA — NOT LIVE</strong>
+        <strong>
+          {dataSourceMode === "demo"
+            ? "BUNDLED DEMO RECORDING — NOT LIVE"
+            : "RECORDED DATA — NOT LIVE"}
+        </strong>
+
         <p>
-          Showing a completed CSV recording. This page does not indicate
-          current spacecraft connectivity or telemetry freshness.
+          {dataSourceMode === "demo"
+            ? "Portfolio demonstration using a bundled sample recording. " +
+              "This page is not connected to a running simulator."
+            : "Showing a completed CSV recording. This page does not indicate " +
+              "current spacecraft connectivity or telemetry freshness."}
         </p>
       </section>
 
@@ -167,7 +178,11 @@ function App() {
         <section className="error-message" role="alert">
           <h2>Recording unavailable</h2>
           <p>{error}</p>
-          <p>Check that the Python API is running, then try refreshing.</p>
+          <p>
+            {dataSourceMode === "demo"
+              ? "Check that the deployed site includes the demo recording, then refresh."
+              : "Check that the Python API is running, then try refreshing."}
+          </p>
         </section>
       )}
 
@@ -182,7 +197,12 @@ function App() {
               <strong>T+{finalState.elapsed_seconds}s</strong>
             </span>
             <span>
-              Source <strong>CSV recording</strong>
+              Source{" "}
+              <strong>
+                {dataSourceMode === "demo"
+                  ? "Bundled sample"
+                  : "CSV recording via API"}
+              </strong>
             </span>
           </section>
 

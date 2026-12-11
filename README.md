@@ -304,3 +304,34 @@ The script checks Python dependency consistency, runs both test
 suites, and builds the frontend. It stops if a check fails.
 
 It does not replace real-browser or end-to-end testing.
+
+## Public demo mode
+
+The dashboard supports two explicit data-source modes:
+
+- `api`: requests recorded telemetry from FastAPI.
+- `demo`: requests a bundled sample recording.
+
+An unset mode defaults to `api`. There is no automatic fallback.
+
+For local demo mode, create `frontend/.env.local`:
+
+```dotenv
+VITE_DATA_SOURCE=demo
+```
+
+Restart the development server after changing this setting.
+Production changes require a rebuild.
+
+The public demo is not connected to a running simulator.
+Its sample data is fictional and is committed at:
+
+`frontend/public/demo/recording.json`
+
+To regenerate the sample from a validated local CSV:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/export_demo.py
+```
+
+The frontend currently has 18 tests.

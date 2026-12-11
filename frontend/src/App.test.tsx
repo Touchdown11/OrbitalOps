@@ -25,6 +25,11 @@ function jsonResponse(body: unknown, status = 200) {
   };
 }
 
+vi.mock("./dataSource", () => ({
+  dataSourceMode: "api",
+  recordingUrl: "/api/recordings/latest",
+}));
+
 describe("recorded telemetry dashboard", () => {
   it("shows a loading message while the request is pending", () => {
     vi.stubGlobal(

@@ -1,0 +1,133 @@
+{
+  "source": "recorded_csv",
+  "is_live": false,
+  "record_count": 21,
+  "states": [
+    {
+      "elapsed_seconds": 0,
+      "battery_percent": 100.0,
+      "temperature_c": 20.0,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 1,
+      "battery_percent": 99.5,
+      "temperature_c": 20.2,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 2,
+      "battery_percent": 99.0,
+      "temperature_c": 20.4,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 3,
+      "battery_percent": 98.5,
+      "temperature_c": 20.599999999999998,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 4,
+      "battery_percent": 98.0,
+      "temperature_c": 20.799999999999997,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 5,
+      "battery_percent": 97.5,
+      "temperature_c": 20.999999999999996,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 6,
+      "battery_percent": 97.0,
+      "temperature_c": 21.199999999999996,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 7,
+      "battery_percent": 96.5,
+      "temperature_c": 21.399999999999995,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 8,
+      "battery_percent": 96.0,
+      "temperature_c": 21.599999999999994,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 9,
+      "battery_percent": 95.5,
+      "temperature_c": 21.799999999999994,
+      "mode": "NORMAL"
+    },
+    {
+      "elapsed_seconds": 10,
+      "battery_percent": 95.0,
+      "temperature_c": 21.999999999999993,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 11,
+      "battery_percent": 94.9,
+      "temperature_c": 22.199999999999992,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 12,
+      "battery_percent": 94.80000000000001,
+      "temperature_c": 22.39999999999999,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 13,
+      "battery_percent": 94.70000000000002,
+      "temperature_c": 22.59999999999999,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 14,
+      "battery_percent": 94.60000000000002,
+      "temperature_c": 22.79999999999999,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 15,
+      "battery_percent": 94.50000000000003,
+      "temperature_c": 22.99999999999999,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 16,
+      "battery_percent": 94.40000000000003,
+      "temperature_c": 23.19999999999999,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 17,
+      "battery_percent": 94.30000000000004,
+      "temperature_c": 23.399999999999988,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 18,
+      "battery_percent": 94.20000000000005,
+      "temperature_c": 23.599999999999987,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 19,
+      "battery_percent": 94.10000000000005,
+      "temperature_c": 23.799999999999986,
+      "mode": "LOW_POWER"
+    },
+    {
+      "elapsed_seconds": 20,
+      "battery_percent": 94.00000000000006,
+      "temperature_c": 23.999999999999986,
+      "mode": "LOW_POWER"
+    }
+  ]
+}
